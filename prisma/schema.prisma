@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id             String             @id @default(uuid())
+  email          String             @unique
+  name           String?
+  role           String             @default("CUSTOMER") // CUSTOMER, STAFF, ADMIN
+  tasteProfile   String?            // Stringified JSON: diet (e.g. Vegan), mood, favoriteCategories, flavorPreferences
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  orders         Order[]
+  auditLogs      AuditLog[]
+  recommendations AIRecommendation[]
+}
+
+model Category {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  description String?
+  menuItems   MenuItem[]
+}
+
+model MenuItem {
+  id             String             @id @default(uuid())
+  name           String
+  description    String?
+  price          Float
+  imageUrl       String?
+  categoryId     String
+  category       Category           @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  isAvailable    Boolean            @default(true)
+  isSpicy        Boolean            @default(false)
+  isVegan        Boolean            @default(false)
+  isGlutenFree   Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  addons         AddOn[]
+  orderItems     OrderItem[]
+  recommendations AIRecommendation[]
+}
+
+model AddOn {
+  id         String   @id @default(uuid())
+  name       String
+  price      Float
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id           String      @id @default(uuid())
+  userId       String?
+  user         User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status       String      @default("PENDING") // PENDING, ACCEPTED, PREPARING, READY, COMPLETED, CANCELLED
+  totalAmount  Float
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  orderItems   OrderItem[]
+  groupOrderId String?
+  groupOrder   GroupOrder? @relation(fields: [groupOrderId], references: [id], onDelete: SetNull)
+}
+
+model OrderItem {
+  id             String   @id @default(uuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId     String
+  menuItem       MenuItem @relation(fields: [menuItemId], references: [id])
+  quantity       Int
+  price          Float
+  customizations String?  // Stringified JSON: selected addons
+}
+
+model GroupOrder {
+  id          String             @id @default(uuid())
+  creatorId   String
+  status      String             @default("ACTIVE") // ACTIVE, SUBMITTED, COMPLETED
+  totalAmount Float              @default(0.0)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  members     GroupOrderMember[]
+  orders      Order[]
+}
+
+model GroupOrderMember {
+  id           String     @id @default(uuid())
+  groupOrderId String
+  groupOrder   GroupOrder @relation(fields: [groupOrderId], references: [id], onDelete: Cascade)
+  userId       String
+  userName     String
+  createdAt    DateTime   @default(now())
+}
+
+model InventoryItem {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  quantity     Float
+  unit         String   // e.g. kg, liters, units
+  minThreshold Float
+  updatedAt    DateTime @updatedAt
+}
+
+model Settings {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  details   String?
+  createdAt DateTime @default(now())
+}
+
+model AIRecommendation {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  score      Float    // recommendation confidence score
+  reason     String?
+  createdAt  DateTime @default(now())
+}

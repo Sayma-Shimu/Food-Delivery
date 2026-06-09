@@ -1,0 +1,224 @@
+Software Requirements Specification (SRS)
+AI-Powered Restaurant Ordering, Kitchen & Admin Platform
+Version: 1.0
+Language: বাংলা + টেকনিক্যাল ইংরেজি টার্ম
+Stack: Next.js (App Router), TypeScript (Strict), PostgreSQL, Prisma, Firebase, neonDB
+1. ভূমিকা
+1.1 উদ্দেশ্য
+এই ডকুমেন্টটি একটি AI-powered restaurant management platform-এর পূর্ণাঙ্গ Software Requirements Specification (SRS)। এতে customer, staff/kitchen, এবং admin—এই ৩টি রোলের জন্য frontend, backend, database, authentication, realtime, এবং AI automation requirements বিস্তারিতভাবে নির্ধারণ করা হলো।
+1.2 Product Vision
+একটি modern, mobile-friendly, real-time restaurant platform তৈরি করা যেখানে:
+customer সহজে menu browse, filter, order, group order, এবং order track করতে পারবে,
+kitchen/staff live order queue এবং kitchen display system (KDS) ব্যবহার করবে,
+admin inventory, pricing, users, schedules, discounts, এবং operational settings manage করবে,
+AI system demand prediction, menu optimization, personalized food suggestions, এবং auto-tagging support করবে।
+1.3 Scope
+এই system restaurant-এর customer ordering থেকে kitchen fulfillment, admin control, এবং AI-assisted decision making পর্যন্ত end-to-end workflow support করবে।
+1.4 Definitions
+Customer: সাধারণ user, order place ও track করতে পারে
+Staff: kitchen/operations user, order prepare ও update করে
+Admin: full control user, settings/users/inventory manage করে
+KDS: Kitchen Display System
+AI Profile: customer preferences, diet, mood, and taste profile
+Realtime: live updates for order status, queue changes, and tracking
+2. Product Overview
+2.1 System Summary
+এই application একটি multi-role web platform হবে যেখানে:
+user landing page থেকে menu explore করতে পারবে,
+AI search and personalization ব্যবহার করে খাবার খুঁজতে পারবে,
+order place করে live status track করতে পারবে,
+group order এবং bill split সুবিধা পাবে,
+kitchen staff live dashboard দিয়ে order process করবে,
+admin operational data manage করবে।
+2.2 User Classes
+Guest User: login না করে landing/menu browse করতে পারবে (limited)
+Customer: login করে order, save preferences, group order, tracking ব্যবহার করবে
+Staff/Kitchen User: order accept, update, prepare, manage menu items
+Admin: full system control, analytics, users, settings, pricing
+2.3 Assumptions
+Authentication system role-based হবে
+Menu items database-driven হবে
+Realtime order updates প্রয়োজন হবে
+Payment integration future phase-এ add করা যেতে পারে, কিন্তু order flow architecture payment-ready থাকবে
+AI features শুরুতে rule-based + prompt-based MVP হতে পারে, পরে advanced ML integrate করা যাবে
+2.4 Out of Scope (এই phase-এ)
+Native mobile app
+Delivery rider app
+Full POS hardware integration
+Advanced ML model training pipeline from day one
+3. Technical Architecture
+3.1 Recommended Stack
+Frontend + Backend: Next.js App Router
+Language: TypeScript (strict mode)
+Database: PostgreSQL (neonDB)
+ORM: Prisma
+Auth: Firebase Auth with role-based access control
+Realtime: Firebase Realtime Database / Firestore
+Styling: Tailwind CSS
+Validation: Zod
+State Management: React hooks / Zustand if needed
+Forms: React Hook Form
+Charts: Recharts or similar
+3.2 Architecture Style
+Monorepo-style single Next.js app
+Server Components for data-heavy pages
+Client Components for interactive UI, live updates, forms, cart, filters
+Route Handlers / Server Actions for backend operations
+Prisma for all database access
+RBAC middleware for route protection
+3.3 Security Principles
+Role-based route guarding
+Server-side authorization on every mutation
+Input validation on frontend and backend
+Protected admin/staff routes
+Passwords never stored in plain text
+Sensitive environment variables kept in .env
+4. Site Map & Page Requirements
+4.1 Public / Customer-Facing Pages
+4.1.1 / Landing Page
+Purpose: Brand introduction, AI search, featured items, social proof.
+Sections:
+Hero banner
+AI search bar
+AI taste profile quick form
+Trending dishes
+Reviews/testimonials
+Open/closed status widget
+CTA to menu and order
+4.1 Customer Pages
+/ Landing Page
+/menu
+/menu/[id]
+/group-order/[id]
+/orders/track
+4.2 Staff Pages
+/staff/dashboard
+/staff/kds
+/staff/menu
+4.3 Admin Pages
+/admin/dashboard
+/admin/users
+/admin/settings
+5. Technical Architecture
+Next.js App Router (Full-stack)
+TypeScript (Strict Mode)
+PostgreSQL Database (neonDB)
+Prisma ORM
+Firebase Auth (RBAC)
+Firebase Realtime Database / Firestore
+Tailwind CSS
+Zod Validation
+6. Database Design (Core Models)
+6.1 Entities
+User
+Role
+MenuItem
+Category
+AddOn
+Order
+OrderItem
+GroupOrder
+GroupOrderMember
+InventoryItem
+Settings
+AuditLog
+AIRecommendation
+6.2 Relationships
+User $\rightarrow$ Role (Many-to-One)
+MenuItem $\rightarrow$ Category
+Order $\rightarrow$ User
+Order $\rightarrow$ OrderItems
+GroupOrder $\rightarrow$ Members + Items
+7. Order System Flow
+Customer adds items to cart
+Checkout creates Order
+Order sent to KDS (realtime)
+Staff updates status
+Customer tracks live status
+Order completed
+8. Group Order System
+Shareable order link
+Multiple users join
+Each user adds items
+Combined bill calculation
+Optional approval flow
+9. Realtime System
+Live order updates
+Kitchen display sync
+Group order sync
+Tracking page updates
+10. AI Features
+Food description generator
+Auto-tagging (spicy, vegan, etc.)
+Personalized recommendations
+Inventory demand prediction
+Dynamic pricing suggestions
+11. API Structure
+Customer APIs
+GET /api/menu
+GET /api/menu/[id]
+POST /api/orders
+GET /api/orders/[id]
+POST /api/group-orders
+Staff APIs
+GET /api/staff/orders
+PATCH /api/staff/orders/[id]
+Admin APIs
+GET /api/admin/dashboard
+CRUD /api/admin/users
+CRUD /api/admin/settings
+AI APIs
+POST /api/ai/description
+POST /api/ai/tags
+POST /api/ai/prediction
+12. Security
+Role-based access control (RBAC)
+Server-side authorization
+Input validation (Zod)
+Protected routes
+Secure sessions
+13. Non-Functional Requirements
+Performance
+Fast menu load
+Optimized queries
+Minimal latency realtime updates
+Scalability
+Large menu support
+High concurrent orders
+Modular architecture
+Reliability
+Graceful fallback on realtime disconnect
+Error handling system
+14. MVP Scope
+Must have:
+Authentication & roles
+Menu system
+Order system
+Staff KDS
+Admin dashboard
+Realtime tracking
+15. Future Enhancements
+Payment gateway
+Mobile app
+Delivery rider system
+Advanced ML recommendation engine
+Push notifications
+16. Development Roadmap
+Prisma schema design
+Authentication & RBAC
+Folder structure setup
+Menu system
+Order system
+Staff KDS
+Admin panel
+AI features
+Realtime integration
+17. Success Criteria
+Full order lifecycle works
+Role-based access enforced
+Realtime KDS functional
+Admin can manage system
+AI features enhance UX
+Final Note
+এই system-এর backbone হলো Order flow + Realtime system + Role-based architecture।
+
