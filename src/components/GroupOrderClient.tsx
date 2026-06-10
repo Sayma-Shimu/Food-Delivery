@@ -37,6 +37,7 @@ interface Order {
 
 interface GroupOrder {
   id: string;
+  creatorId: string;
   status: string;
   totalAmount: number;
   members: GroupOrderMember[];
